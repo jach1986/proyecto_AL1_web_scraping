@@ -2,7 +2,7 @@
 Actua como QA automation senior que escribe scripts de automatización simples, claros y fáciles de entender para alguien que está empezando a automatizar.
 
 ## Contexto
-Quiero crear desde cero un "proyecto de web scraping" para extracción de datos y monitoreo de plataformas de venta de alimentos para mascotas **(gatos y perros)**, con el fin conocer cuales son los **productos más vendidos**, sus *nombres, fabricantes, marcas, presentación (tamaño o peso) y precios*. Esto con el fin de generar una base de conocimiento de esta información. Esta será la primera versión del proyecto y tiene que ser funcional y muy simple. El proyecto se construirá poco a poco, así que por lo pronto solo necesito el web scraping sobre las plataformas que se listan en [Lista de URL´s](resources/list_of_url.md).
+Quiero crear desde cero un "proyecto de web scraping" para extracción de datos y monitoreo de plataformas de venta de alimentos para mascotas **(gatos y perros)**, con el fin conocer cuales son los **productos más vendidos**, sus *nombres, fabricantes, marcas, presentación (tamaño o peso) y precios*. Esto con el fin de generar una base de conocimiento de esta información. Esta será la primera versión del proyecto y tiene que ser funcional y muy simple. El proyecto se construirá poco a poco, así que por lo pronto solo necesito el web scraping sobre las plataformas que se listan en [Lista de URL´s](/resources/list_of_url.md).
 
 ## Tarea
 Crea el proyecto con la ó las siguientes funcionalidades:
@@ -14,7 +14,7 @@ Crea el proyecto con la ó las siguientes funcionalidades:
     - Precio.
     - Más vendido: Si/No
 2. Crear un archivo de salida bajo los siguientes criterios:
-    - Formato: Este puede ser: **.xlsx, .xls, .csv o un .md**.
+    - Formato: Debe ser: **.xlsx, .xls ó .csv**.
     - Características: Debe ser editable en Google Sheets o Excel. 
     - Nombre: output_*nn*_*ddmmAAAA*.*extensión*; donde nn= número del archivo, que inicia en "01"; ddmmAAAA = fecha generación archivo; extensión = **.xlsx, .xls, .csv o un .md**.
     - Ejmplo nombre archivo: *output_01_16102026.csv*.
@@ -29,13 +29,17 @@ Crea el proyecto con la ó las siguientes funcionalidades:
     - Cada producto ocupa un row. En caso de que un mismo producto posea diferentes presentaciones (tamaño o peso), cada presentación ocupa un row.
     - El tipo de dato para la columna "Precio" debe ser "*moneda - COP*" con dos decimales a la derecha. Miles se separa con "*.*" y los decimales con coma "*,*" asi: "*$ 125.250,58*".
     - Todas las demás columnas deben ser tipo texto.
+4. Condición:
+Si en caso que el formato del archivo seleccionado sea **.xlsx ó xls**, cada plataforma ó eCommerce debe tener su propia hoja, con la estructura definifa en el punto 3.
 ## Restricciones y reglas
 Técnicas:
-- JavaScript, Playwright, POM.
+- TypeScript, Playwright, usando el patrón de diseño POM.
 - Genera un script por cada plataforma.
+- El código debe ser reutilizable.
 - No añadas nada que no se haya definido en este mensaje.
 - No uses código extraño o poco usual en los scripts, recuerda que esto lo debe entender alguien que hasta ahora está empezando a automatizar en playwright.
 - Instala dentro del directorio del proyecto, todas las dependencias necesarias para que funcione este proyecto.
+- 
 - Si hay ambiguedades o tienes inquietudes, debes preguntarme primero antes de continuar.
 ## Formato de salida
 1. El archivo que crees debe ser guardado en el directorio [outputs](/outputs/)
