@@ -1,0 +1,29 @@
+{
+  "name": "proyecto-al1-web-scraping",
+  "version": "1.0.0",
+  "description": "This repo contains info about our first entrepeneurship",
+  "main": "index.js",
+  "scripts": {
+    "animals": "ts-node scripts/animals.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jach1986/proyecto_AL1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jach1986/proyecto_AL1/issues"
+  },
+  "homepage": "https://github.com/jach1986/proyecto_AL1#readme",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright": "^1.64.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
