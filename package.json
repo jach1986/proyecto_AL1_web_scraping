@@ -4,7 +4,17 @@
   "description": "This repo contains info about our first entrepeneurship",
   "main": "index.js",
   "scripts": {
-    "animals": "ts-node scripts/animals.ts"
+    "animals": "ts-node scripts/animals.ts",
+    "animalcenter": "ts-node scripts/animalcenter.ts",
+    "puppis": "ts-node scripts/puppis.ts",
+    "laika": "ts-node scripts/laika.ts",
+    "agrocampo": "ts-node scripts/agrocampo.ts",
+    "kanu": "ts-node scripts/kanu.ts",
+    "didopet": "ts-node scripts/didopet.ts",
+    "amiscot": "ts-node scripts/amiscot.ts",
+    "keiko": "ts-node scripts/keiko.ts",
+    "all": "ts-node scripts/all.ts",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
