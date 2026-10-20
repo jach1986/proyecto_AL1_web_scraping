@@ -2,14 +2,20 @@ import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
 import { NO_DISPONIBLE } from '../utils/config';
 import { buscarFabricante, buscarMarcaEnNombre } from '../utils/fabricantes';
+import { UrlsListado } from '../models/Consulta';
 
 // Page Object de Animal Center Colombia: aquí están sus selectores y acciones
 export class AnimalCenterPage extends BasePage {
   readonly nombrePlataforma = 'Animal Center Colombia';
   readonly urlPlataforma = 'https://www.animalcenter.pet/';
 
-  // Alimento seco de gatos; sort=5 es la opción "Más Vendidos"
-  readonly urlListado = 'https://www.animalcenter.pet/g/boutique-del-gato/alimento-seco-gato/?sort=5';
+  // Un listado por mascota y tipo de alimento; sort=5 es la opción "Más Vendidos"
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://www.animalcenter.pet/g/boutique-del-gato/alimento-seco-gato/?sort=5',
+    perro_seco: 'https://www.animalcenter.pet/g/alimento-seco-perro/?sort=5',
+    gato_humedo: 'https://www.animalcenter.pet/g/boutique-del-gato/alimento-humedo-gato/?sort=5',
+    perro_humedo: 'https://www.animalcenter.pet/g/alimento-humedo-perro/?sort=5',
+  };
 
   // Selectores del listado
   readonly linksProductos = 'a[href*="/p/"]';
@@ -21,14 +27,9 @@ export class AnimalCenterPage extends BasePage {
   readonly precio = '#itempropprice';
   readonly filasEspecificaciones = 'tr';
 
+  // El listado se divide en páginas (?p=2, ?p=3...)
   async obtenerLinksProductos(): Promise<string[]> {
-    await this.page.goto(this.urlListado, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForSelector(this.linksProductos);
-    await this.page.waitForTimeout(3000);
-    const links = await this.page
-      .locator(this.linksProductos)
-      .evaluateAll((elementos) => elementos.map((e) => (e as HTMLAnchorElement).href));
-    return this.quitarRepetidos(links);
+    return this.obtenerLinksPorPaginas('p');
   }
 
   // Lee un dato de la tabla de especificaciones (por ejemplo "Marca" o "Peso")

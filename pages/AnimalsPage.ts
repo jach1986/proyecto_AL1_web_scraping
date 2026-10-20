@@ -1,13 +1,18 @@
 import { VtexBasePage } from './VtexBasePage';
+import { UrlsListado } from '../models/Consulta';
 
 // Page Object de Animal's (tienda VTEX): aquí están sus selectores
 export class AnimalsPage extends VtexBasePage {
   readonly nombrePlataforma = "Animal's";
   readonly urlPlataforma = 'https://www.animalsveterinaria.com/';
 
-  // Alimento seco de gatos, ordenado por "Ventas" (más vendidos)
-  readonly urlListado =
-    'https://www.animalsveterinaria.com/gatos/secos?map=mascota,contexto&order=OrderByTopSaleDESC';
+  // Un listado por mascota y tipo de alimento, ordenado por "Ventas" (más vendidos)
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://www.animalsveterinaria.com/gatos/secos?map=mascota,contexto&order=OrderByTopSaleDESC',
+    perro_seco: 'https://www.animalsveterinaria.com/perros/secos?map=mascota,contexto&order=OrderByTopSaleDESC',
+    gato_humedo: 'https://www.animalsveterinaria.com/gatos/humedo?map=mascota,contexto&order=OrderByTopSaleDESC',
+    perro_humedo: 'https://www.animalsveterinaria.com/perros/humedo?map=mascota,contexto&order=OrderByTopSaleDESC',
+  };
 
   // Selectores
   readonly linksProductos = '[class*="galleryItem"] a';

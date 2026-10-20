@@ -1,27 +1,56 @@
 import { Page } from 'playwright';
 import { Producto } from '../models/Producto';
 import { CANTIDAD_MAS_VENDIDOS, NO_DISPONIBLE, TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
+import {
+  Consulta,
+  CONSULTA_POR_DEFECTO,
+  UrlsListado,
+  crearClave,
+  textoAlimento,
+  textoMascota,
+} from '../models/Consulta';
 
 // Clase base de todas las plataformas.
 // Aquí va lo que se repite (leer precios, abrir páginas, recorrer productos).
 // Cada plataforma hereda de esta clase y agrega sus propios selectores.
 export abstract class BasePage {
   readonly page: Page;
+  readonly consulta: Consulta;
 
-  constructor(page: Page) {
+  constructor(page: Page, consulta: Consulta = CONSULTA_POR_DEFECTO) {
     this.page = page;
+    this.consulta = consulta;
   }
 
   // Datos que cada plataforma debe definir
   abstract readonly nombrePlataforma: string;
   abstract readonly urlPlataforma: string; // solo el landing page
+  abstract readonly urlsListado: UrlsListado; // una URL por combinación mascota + alimento
 
-  // Iguales para todas las plataformas de esta versión
-  readonly tipoMascota = 'Gatos';
-  readonly tipoProducto = 'Alimento seco';
+  // Textos de las columnas "Tipo mascota" y "Tipo Producto", según lo que eligió el usuario
+  get tipoMascota(): string {
+    return textoMascota(this.consulta.mascota);
+  }
+
+  get tipoProducto(): string {
+    return textoAlimento(this.consulta.alimento);
+  }
+
+  // URL del listado para la combinación elegida (vacía si el sitio no la tiene)
+  get urlListado(): string {
+    return this.urlsListado[crearClave(this.consulta)] ?? '';
+  }
+
+  // Indica si la plataforma tiene la combinación elegida
+  soportaConsulta(): boolean {
+    return this.urlListado !== '';
+  }
 
   // Selector del botón para cerrar ventanas emergentes (cada sitio lo define si las tiene)
   readonly botonCerrarPopup: string = '';
+
+  // Selector de los links de producto en el listado (cada plataforma define el suyo)
+  abstract readonly linksProductos: string;
 
   // Acciones que cada plataforma debe programar con sus selectores
   abstract obtenerLinksProductos(): Promise<string[]>;
@@ -85,6 +114,44 @@ export abstract class BasePage {
       await this.page.locator(this.botonCerrarPopup).first().click();
       await this.page.waitForTimeout(500);
     }
+  }
+
+  // Arma la URL de una página del listado agregando "?p=2" o "&p=2" según corresponda
+  urlDePagina(parametro: string, pagina: number): string {
+    const separador = this.urlListado.includes('?') ? '&' : '?';
+    return `${this.urlListado}${separador}${parametro}=${pagina}`;
+  }
+
+  // Recorre las páginas del listado (p=1, p=2...) hasta reunir los productos necesarios.
+  // 'parametro' es el nombre que usa cada sitio en la URL para la página ("p" o "page").
+  async obtenerLinksPorPaginas(parametro: string): Promise<string[]> {
+    const links: string[] = [];
+    for (let pagina = 1; pagina <= 10 && links.length < TOTAL_PRODUCTOS_A_LEER; pagina++) {
+      const url = pagina === 1 ? this.urlListado : this.urlDePagina(parametro, pagina);
+      await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+      try {
+        await this.page.waitForSelector(this.linksProductos, { state: 'attached' });
+      } catch (error) {
+        break; // la página no tiene productos: se terminó el listado
+      }
+      await this.page.waitForTimeout(3000);
+      await this.cerrarPopup();
+
+      const enPagina = await this.page
+        .locator(this.linksProductos)
+        .evaluateAll((elementos) => elementos.map((e) => (e as HTMLAnchorElement).href));
+      let nuevos = 0;
+      for (const link of this.quitarRepetidos(enPagina)) {
+        if (!links.includes(link)) {
+          links.push(link);
+          nuevos++;
+        }
+      }
+      if (nuevos === 0) {
+        break; // la página repite lo anterior: se terminó el listado
+      }
+    }
+    return links;
   }
 
   // Quita los links repetidos y los parámetros (?algo=1) conservando el orden

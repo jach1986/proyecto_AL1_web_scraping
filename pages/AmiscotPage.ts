@@ -2,6 +2,7 @@ import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
 import { TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
 import { buscarFabricante } from '../utils/fabricantes';
+import { UrlsListado } from '../models/Consulta';
 
 // Page Object de Amiscot: aquí están sus selectores y acciones.
 // Amiscot ordena por defecto por "Más populares", que se usa como "más vendidos".
@@ -9,8 +10,13 @@ export class AmiscotPage extends BasePage {
   readonly nombrePlataforma = 'Amiscot';
   readonly urlPlataforma = 'https://amiscot.com/';
 
-  // Alimento seco para gatos; se agrega &page=1, &page=2... para pasar de página
-  readonly urlListado = 'https://amiscot.com/tienda?pet=gato&food=seco';
+  // Se filtra con ?pet=...&food=...; se agrega &page=1, &page=2... para pasar de página
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://amiscot.com/tienda?pet=gato&food=seco',
+    perro_seco: 'https://amiscot.com/tienda?pet=perro&food=seco',
+    gato_humedo: 'https://amiscot.com/tienda?pet=gato&food=humedo',
+    perro_humedo: 'https://amiscot.com/tienda?pet=perro&food=humedo',
+  };
 
   // Ventana "Descuento de bienvenida" que tapa la página
   readonly botonCerrarPopup = '[role="dialog"] button[aria-label="Cerrar"][class*="right-2"]';

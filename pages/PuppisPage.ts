@@ -1,12 +1,18 @@
 import { VtexBasePage } from './VtexBasePage';
+import { UrlsListado } from '../models/Consulta';
 
 // Page Object de Puppis Colombia (tienda VTEX): aquí están sus selectores
 export class PuppisPage extends VtexBasePage {
   readonly nombrePlataforma = 'Puppis Colombia';
   readonly urlPlataforma = 'https://www.puppis.com.co/';
 
-  // Alimento seco de gatos, ordenado por ventas (parámetro de VTEX)
-  readonly urlListado = 'https://www.puppis.com.co/gatos/alimentos/alimento-seco?order=OrderByTopSaleDESC';
+  // Un listado por mascota y tipo de alimento, ordenado por ventas (parámetro de VTEX)
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://www.puppis.com.co/gatos/alimentos/alimento-seco?order=OrderByTopSaleDESC',
+    perro_seco: 'https://www.puppis.com.co/perros/alimentos/alimento-seco?order=OrderByTopSaleDESC',
+    gato_humedo: 'https://www.puppis.com.co/gatos/alimentos/alimento-humedo?order=OrderByTopSaleDESC',
+    perro_humedo: 'https://www.puppis.com.co/perros/alimentos/alimento-humedo?order=OrderByTopSaleDESC',
+  };
 
   // Selectores
   // Solo los links que terminan en "/p" (productos); se evitan los links de marca

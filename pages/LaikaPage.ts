@@ -1,6 +1,8 @@
 import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
 import { buscarFabricante } from '../utils/fabricantes';
+import { UrlsListado } from '../models/Consulta';
+import { TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
 
 // Page Object de Laika: aquí están sus selectores y acciones.
 // Laika no tiene orden por "más vendidos": se usa el orden en que muestra los productos.
@@ -8,11 +10,17 @@ export class LaikaPage extends BasePage {
   readonly nombrePlataforma = 'Laika';
   readonly urlPlataforma = 'https://laika.com.co/';
 
-  // Alimento concentrado (seco) para gatos
-  readonly urlListado = 'https://laika.com.co/gatos/alimento/concentrado';
+  // Seco = categoría "Concentrado"; húmedo = categoría "Húmedo"
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://laika.com.co/gatos/alimento/concentrado',
+    perro_seco: 'https://laika.com.co/perros/alimento/concentrado',
+    gato_humedo: 'https://laika.com.co/gatos/alimento/humedo',
+    perro_humedo: 'https://laika.com.co/perros/alimento/humedo',
+  };
 
   // Selectores del listado
   readonly linksProductos = 'a[href*="from=subcategory"]';
+  readonly botonVerMas = 'button:has-text("Ver más (")';
 
   // Selectores de la página del producto
   readonly nombre = 'div[data-type] h1';
@@ -20,10 +28,27 @@ export class LaikaPage extends BasePage {
   readonly precio = 'div[data-type] span.text-gray-900';
   readonly presentaciones = 'div[data-type] div.py-4 a';
 
+  // Los productos aparecen al hacer scroll; el botón "Ver más (n más)" activa la carga de los siguientes
   async obtenerLinksProductos(): Promise<string[]> {
     await this.page.goto(this.urlListado, { waitUntil: 'domcontentloaded' });
     await this.page.waitForSelector(this.linksProductos, { state: 'attached' });
     await this.page.waitForTimeout(3000);
+
+    for (let intento = 0; intento < 10; intento++) {
+      if ((await this.leerLinks()).length >= TOTAL_PRODUCTOS_A_LEER) {
+        break;
+      }
+      if (await this.aparece(this.botonVerMas, 1)) {
+        await this.page.locator(this.botonVerMas).first().click();
+      }
+      await this.page.mouse.wheel(0, 3000);
+      await this.page.waitForTimeout(2500);
+    }
+    return this.leerLinks();
+  }
+
+  // Links de producto que hay en pantalla en este momento (sin repetidos)
+  async leerLinks(): Promise<string[]> {
     const links = await this.page
       .locator(this.linksProductos)
       .evaluateAll((elementos) => elementos.map((e) => (e as HTMLAnchorElement).href));
