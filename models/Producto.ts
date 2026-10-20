@@ -6,5 +6,5 @@ export type Producto = {
   fabricante: string;
   presentacion: string;
   precio: number;
-  masVendido: string; // "Si" o "No"
+  masVendido: string; // "Si" o "No"; "(N/A)" si la plataforma no ordena por ventas
 };

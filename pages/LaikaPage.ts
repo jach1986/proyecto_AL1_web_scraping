@@ -2,13 +2,16 @@ import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
 import { buscarFabricante } from '../utils/fabricantes';
 import { UrlsListado } from '../models/Consulta';
-import { TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
+import { LINKS_A_CARGAR } from '../utils/config';
 
 // Page Object de Laika: aquí están sus selectores y acciones.
 // Laika no tiene orden por "más vendidos": se usa el orden en que muestra los productos.
 export class LaikaPage extends BasePage {
   readonly nombrePlataforma = 'Laika';
   readonly urlPlataforma = 'https://laika.com.co/';
+
+  // No ordena por ventas: se leen los primeros productos del listado y "Más vendido" queda en "(N/A)"
+  readonly ordenaPorVentas = false;
 
   // Seco = categoría "Concentrado"; húmedo = categoría "Húmedo"
   readonly urlsListado: UrlsListado = {
@@ -35,7 +38,7 @@ export class LaikaPage extends BasePage {
     await this.page.waitForTimeout(3000);
 
     for (let intento = 0; intento < 10; intento++) {
-      if ((await this.leerLinks()).length >= TOTAL_PRODUCTOS_A_LEER) {
+      if ((await this.leerLinks()).length >= LINKS_A_CARGAR) {
         break;
       }
       if (await this.aparece(this.botonVerMas, 1)) {

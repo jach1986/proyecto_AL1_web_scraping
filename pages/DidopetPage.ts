@@ -1,6 +1,6 @@
 import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
-import { NO_DISPONIBLE, TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
+import { LINKS_A_CARGAR, NO_DISPONIBLE } from '../utils/config';
 import { buscarFabricante } from '../utils/fabricantes';
 import { UrlsListado } from '../models/Consulta';
 
@@ -38,7 +38,7 @@ export class DidopetPage extends BasePage {
     await this.page.waitForTimeout(2000);
 
     // Pulsa "Ver más productos" hasta tener suficientes
-    while ((await this.page.locator(this.linksProductos).count()) < TOTAL_PRODUCTOS_A_LEER) {
+    while ((await this.page.locator(this.linksProductos).count()) < LINKS_A_CARGAR) {
       if (!(await this.aparece(this.botonVerMas, 3))) {
         break;
       }

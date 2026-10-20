@@ -1,6 +1,6 @@
 import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
-import { TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
+import { LINKS_A_CARGAR } from '../utils/config';
 import { buscarFabricante } from '../utils/fabricantes';
 import { UrlsListado } from '../models/Consulta';
 
@@ -32,7 +32,7 @@ export class AmiscotPage extends BasePage {
   // Recorre las páginas del listado hasta reunir suficientes productos
   async obtenerLinksProductos(): Promise<string[]> {
     const links: string[] = [];
-    for (let pagina = 1; pagina <= 5 && links.length < TOTAL_PRODUCTOS_A_LEER; pagina++) {
+    for (let pagina = 1; pagina <= 5 && links.length < LINKS_A_CARGAR; pagina++) {
       await this.page.goto(`${this.urlListado}&page=${pagina}`, { waitUntil: 'domcontentloaded' });
       if (!(await this.aparece(this.linksProductos, 15))) {
         break;

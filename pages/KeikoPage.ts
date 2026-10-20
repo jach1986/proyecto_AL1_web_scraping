@@ -9,6 +9,9 @@ export class KeikoPage extends BasePage {
   readonly nombrePlataforma = 'KeikoPets';
   readonly urlPlataforma = 'https://www.keikopets.com/';
 
+  // No ordena por ventas: se leen los primeros productos del listado y "Más vendido" queda en "(N/A)"
+  readonly ordenaPorVentas = false;
+
   // Seco = categoría "Concentrado"; húmedo = "Comida Húmeda"
   readonly urlsListado: UrlsListado = {
     gato_seco: 'https://www.keikopets.com/c/gatos/alimentos-gatos/concentrado-gatos',
