@@ -1,5 +1,5 @@
 # MEMORY.md - Bitácora del proyecto Web Scraping
-Memoria del proyecto entre sesiones. Máximo ~50 lineas: Resume o elimina lo que ya no aporte.
+Memoria del proyecto entre sesiones. Máximo ~80 lineas: Resume o elimina lo que ya no aporte.
 
 ## Estado Actual
 - v3 (2026-10-21, rama `feature/web_scrapingV3`): scraping parametrizado por mascota (`gato|perro`) y alimento (`seco|humedo`) en 9 plataformas (Jumbo excluida, tachada en `resources/list_of_url.md`, que es la fuente de verdad). Skill: `.claude/skills/web_scraping_alimento/SKILL.md`.
@@ -19,3 +19,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 lineas: Resume o elimina lo que
 - Presentación: peso si el sitio lo publica; si no, sabor (solo húmedo); si no hay ninguno, `N/A` (reemplaza "Única", "No disponible", etc.).
 - Fabricante: se deduce de la marca (`utils/fabricantes.ts`). Solo se agregan fabricantes fáciles de confirmar; si es difícil de encontrar, queda "No disponible" (sin más rondas de búsqueda). Quitados por falta de respaldo: Monge y BR For Dog. Con respaldo débil (directorios): NANUT (Reeld's, Ronik, Medical Pet), Wow Can, BR For Cat (Gestoagro); "Laika (marca propia)" = dueño de la marca. Sin dato: Grand Vita, Equilibrio, Monello, Bonnat, Excellent, Tommy, Optimum, Kanu Chef's Recipe. Cobertura ≈ 82 % de 1.318 nombres.
 - Estructura estándar de Playwright como guía (`pages/`, `utils/`, `scripts/`, `models/`, `package.json`, `tsconfig.json`); este proyecto no usa `tests/` ni `playwright.config.ts` porque es scraping, no pruebas E2E.
+
+## Informe proceso carga de archivos google drive
+Ejecución 21-oct-2026 (método: copia a la carpeta sincronizada por Drive para escritorio, `npm run subir-drive`):
+- Conexión OK: carpeta remota con el ID del `.env`; carpeta local en `RUTA_LOCAL_DRIVE`. Los 7 archivos de outputs eran válidos.
+- Cargados y verificados en Drive (nombre y tamaño iguales): `output_03` a `output_06` (20/10) y `output_07` (21/10).
+- Eliminados de outputs: `output_01` y `output_02` (decisión del usuario; en Drive quedan sus versiones, que difieren de las locales) y `output_03` a `output_06` (ya en Drive). Queda `output_07` (de hoy).
+- Errores: ninguno en el método final. Antes falló subir por el MCP de Drive (base64 inline, riesgo de corrupción) y se descartó la API de Google (OAuth en Google Cloud).

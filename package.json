@@ -16,6 +16,7 @@
     "all": "ts-node scripts/all.ts",
     "scrape": "ts-node scripts/run.ts",
     "cobertura": "ts-node scripts/cobertura.ts",
+    "subir-drive": "ts-node scripts/subirDrive.ts",
     "typecheck": "tsc --noEmit"
   },
   "repository": {
