@@ -1,14 +1,20 @@
 import { BasePage } from './BasePage';
 import { Producto } from '../models/Producto';
 import { buscarFabricante, buscarMarcaEnNombre } from '../utils/fabricantes';
+import { UrlsListado } from '../models/Consulta';
 
 // Page Object de Kanu Pet (tienda Shopify): aquí están sus selectores y acciones
 export class KanuPage extends BasePage {
   readonly nombrePlataforma = 'Kanu Pet';
   readonly urlPlataforma = 'https://kanu.pet/';
 
-  // Alimento seco tradicional para gatos, ordenado por "Más vendidos"
-  readonly urlListado = 'https://kanu.pet/collections/alimento-seco-tradicional-para-gatos?sort_by=best-selling';
+  // Un listado por mascota y tipo de alimento, ordenado por "Más vendidos" (seco = tradicional)
+  readonly urlsListado: UrlsListado = {
+    gato_seco: 'https://kanu.pet/collections/alimento-seco-tradicional-para-gatos?sort_by=best-selling',
+    perro_seco: 'https://kanu.pet/collections/alimento-seco-tradicional-para-perros?sort_by=best-selling',
+    gato_humedo: 'https://kanu.pet/collections/alimento-humedo-para-gato?sort_by=best-selling',
+    perro_humedo: 'https://kanu.pet/collections/alimento-humedo-para-perro?sort_by=best-selling',
+  };
 
   // Selectores
   readonly linksProductos = '.product-card-wrapper a[href*="/products/"]';
@@ -17,13 +23,9 @@ export class KanuPage extends BasePage {
   readonly opcionesPresentacion = '.kp-variants__pills label';
   readonly precio = '.kp-price__current';
 
+  // El listado se divide en páginas (?page=2, ?page=3...)
   async obtenerLinksProductos(): Promise<string[]> {
-    await this.page.goto(this.urlListado, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForSelector(this.linksProductos, { state: 'attached' });
-    const links = await this.page
-      .locator(this.linksProductos)
-      .evaluateAll((elementos) => elementos.map((e) => (e as HTMLAnchorElement).href));
-    return this.quitarRepetidos(links);
+    return this.obtenerLinksPorPaginas('page');
   }
 
   async leerProducto(link: string, masVendido: string): Promise<Producto[]> {

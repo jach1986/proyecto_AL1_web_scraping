@@ -1,4 +1,5 @@
 import { Page } from 'playwright';
+import { Consulta } from '../models/Consulta';
 import { BasePage } from '../pages/BasePage';
 import { AnimalsPage } from '../pages/AnimalsPage';
 import { PuppisPage } from '../pages/PuppisPage';
@@ -14,20 +15,21 @@ import { KeikoPage } from '../pages/KeikoPage';
 // requiereNavegadorVisible = true cuando el sitio (Cloudflare) bloquea el navegador en segundo plano.
 export type Plataforma = {
   clave: string;
+  dominio: string; // para relacionarla con su línea en resources/list_of_url.md
   requiereNavegadorVisible: boolean;
-  crearPagina: (page: Page) => BasePage;
+  crearPagina: (page: Page, consulta: Consulta) => BasePage;
 };
 
 export const plataformas: Plataforma[] = [
-  { clave: 'animals', requiereNavegadorVisible: false, crearPagina: (page) => new AnimalsPage(page) },
-  { clave: 'puppis', requiereNavegadorVisible: false, crearPagina: (page) => new PuppisPage(page) },
-  { clave: 'didopet', requiereNavegadorVisible: false, crearPagina: (page) => new DidopetPage(page) },
-  { clave: 'kanu', requiereNavegadorVisible: false, crearPagina: (page) => new KanuPage(page) },
-  { clave: 'laika', requiereNavegadorVisible: false, crearPagina: (page) => new LaikaPage(page) },
+  { clave: 'animals', dominio: 'animalsveterinaria.com', requiereNavegadorVisible: false, crearPagina: (page, consulta) => new AnimalsPage(page, consulta) },
+  { clave: 'puppis', dominio: 'puppis.com.co', requiereNavegadorVisible: false, crearPagina: (page, consulta) => new PuppisPage(page, consulta) },
+  { clave: 'didopet', dominio: 'didopet.com', requiereNavegadorVisible: false, crearPagina: (page, consulta) => new DidopetPage(page, consulta) },
+  { clave: 'kanu', dominio: 'kanu.pet', requiereNavegadorVisible: false, crearPagina: (page, consulta) => new KanuPage(page, consulta) },
+  { clave: 'laika', dominio: 'laika.com.co', requiereNavegadorVisible: false, crearPagina: (page, consulta) => new LaikaPage(page, consulta) },
   // Amiscot no muestra productos al navegador en segundo plano
-  { clave: 'amiscot', requiereNavegadorVisible: true, crearPagina: (page) => new AmiscotPage(page) },
+  { clave: 'amiscot', dominio: 'amiscot.com', requiereNavegadorVisible: true, crearPagina: (page, consulta) => new AmiscotPage(page, consulta) },
   // Animal Center usa Cloudflare: bloquea el navegador en segundo plano
-  { clave: 'animalcenter', requiereNavegadorVisible: true, crearPagina: (page) => new AnimalCenterPage(page) },
-  { clave: 'agrocampo', requiereNavegadorVisible: true, crearPagina: (page) => new AgrocampoPage(page) },
-  { clave: 'keiko', requiereNavegadorVisible: true, crearPagina: (page) => new KeikoPage(page) },
+  { clave: 'animalcenter', dominio: 'animalcenter.pet', requiereNavegadorVisible: true, crearPagina: (page, consulta) => new AnimalCenterPage(page, consulta) },
+  { clave: 'agrocampo', dominio: 'agrocampo.com.co', requiereNavegadorVisible: true, crearPagina: (page, consulta) => new AgrocampoPage(page, consulta) },
+  { clave: 'keiko', dominio: 'keikopets.com', requiereNavegadorVisible: true, crearPagina: (page, consulta) => new KeikoPage(page, consulta) },
 ];

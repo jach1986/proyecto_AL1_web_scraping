@@ -9,4 +9,6 @@
 7. *[Didopet](https://didopet.com/)*
 8. *[Amiscot](https://amiscot.com/)*
 9. *[KeikoPets](https://www.keikopets.com)*
-10. *[Jumbo (Sección Mascotas)](https://www.jumbocolombia.com/co/mascotas/gatos)*
+10. ~~*[Jumbo (Sección Mascotas)](https://www.jumbocolombia.com/co/mascotas/gatos)*~~
+
+> Las líneas tachadas (`~~...~~`) están excluidas del web scraping.

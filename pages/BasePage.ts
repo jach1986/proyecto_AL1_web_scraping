@@ -1,27 +1,77 @@
 import { Page } from 'playwright';
 import { Producto } from '../models/Producto';
-import { CANTIDAD_MAS_VENDIDOS, NO_DISPONIBLE, TOTAL_PRODUCTOS_A_LEER } from '../utils/config';
+import {
+  CANTIDAD_MAS_VENDIDOS,
+  LINKS_A_CARGAR,
+  MAS_VENDIDO_NO_APLICA,
+  NO_APLICA,
+  NO_DISPONIBLE,
+  TOTAL_PRODUCTOS_A_LEER,
+} from '../utils/config';
+import { esDeOtraMascota } from '../utils/mascotas';
+import {
+  Consulta,
+  CONSULTA_POR_DEFECTO,
+  UrlsListado,
+  crearClave,
+  textoAlimento,
+  textoMascota,
+} from '../models/Consulta';
+
+// Textos que algunos sitios ponen como "presentación" pero que no son ni peso ni sabor
+const PRESENTACIONES_SIN_DATO = ['', 'única', 'unica', 'unidad', 'lata', 'paquete', 'no disponible'];
+
+// Sabores que se reconocen en el nombre de un producto (en minúscula y sin tildes)
+const SABORES = [
+  'atun', 'salmon', 'pollo', 'res', 'carne', 'cerdo', 'pavo', 'pescado', 'cordero', 'pato',
+  'conejo', 'codorniz', 'trucha', 'ternera', 'higado', 'camaron', 'mariscos', 'jamon',
+];
 
 // Clase base de todas las plataformas.
 // Aquí va lo que se repite (leer precios, abrir páginas, recorrer productos).
 // Cada plataforma hereda de esta clase y agrega sus propios selectores.
 export abstract class BasePage {
   readonly page: Page;
+  readonly consulta: Consulta;
 
-  constructor(page: Page) {
+  constructor(page: Page, consulta: Consulta = CONSULTA_POR_DEFECTO) {
     this.page = page;
+    this.consulta = consulta;
   }
 
   // Datos que cada plataforma debe definir
   abstract readonly nombrePlataforma: string;
   abstract readonly urlPlataforma: string; // solo el landing page
+  abstract readonly urlsListado: UrlsListado; // una URL por combinación mascota + alimento
 
-  // Iguales para todas las plataformas de esta versión
-  readonly tipoMascota = 'Gatos';
-  readonly tipoProducto = 'Alimento seco';
+  // Textos de las columnas "Tipo mascota" y "Tipo Producto", según lo que eligió el usuario
+  get tipoMascota(): string {
+    return textoMascota(this.consulta.mascota);
+  }
+
+  get tipoProducto(): string {
+    return textoAlimento(this.consulta.alimento);
+  }
+
+  // URL del listado para la combinación elegida (vacía si el sitio no la tiene)
+  get urlListado(): string {
+    return this.urlsListado[crearClave(this.consulta)] ?? '';
+  }
+
+  // Indica si la plataforma tiene la combinación elegida
+  soportaConsulta(): boolean {
+    return this.urlListado !== '';
+  }
+
+  // true si el listado de la plataforma está ordenado por ventas (o popularidad).
+  // Si es false, "Más vendido" se llena con "(N/A)" y se toman los primeros productos que muestra el sitio.
+  readonly ordenaPorVentas: boolean = true;
 
   // Selector del botón para cerrar ventanas emergentes (cada sitio lo define si las tiene)
   readonly botonCerrarPopup: string = '';
+
+  // Selector de los links de producto en el listado (cada plataforma define el suyo)
+  abstract readonly linksProductos: string;
 
   // Acciones que cada plataforma debe programar con sus selectores
   abstract obtenerLinksProductos(): Promise<string[]>;
@@ -30,28 +80,103 @@ export abstract class BasePage {
   // Recorre los productos del listado y arma la lista final.
   // Las plataformas que leen todo desde el listado pueden reemplazar este método.
   async obtenerProductos(): Promise<Producto[]> {
-    const links = (await this.obtenerLinksProductos()).slice(0, TOTAL_PRODUCTOS_A_LEER);
-    console.log(`[${this.nombrePlataforma}] Productos a leer: ${links.length}`);
+    const links = await this.obtenerLinksProductos();
+    console.log(`[${this.nombrePlataforma}] Links en el listado: ${links.length}`);
 
     const productos: Producto[] = [];
-    for (let i = 0; i < links.length; i++) {
-      const masVendido = i < CANTIDAD_MAS_VENDIDOS ? 'Si' : 'No';
-      console.log(`[${this.nombrePlataforma}] (${i + 1}/${links.length}) ${links[i]}`);
-      // Si falla, se reintenta una vez (a veces la página carga lento)
-      for (let intento = 1; intento <= 2; intento++) {
-        try {
-          const filas = await this.leerProducto(links[i], masVendido);
-          productos.push(...filas);
-          break;
-        } catch (error) {
-          if (intento === 2) {
-            console.log(`[${this.nombrePlataforma}] No se pudo leer: ${links[i]}`);
-            console.log(`    Motivo: ${String(error).slice(0, 200)}`);
-          }
+    let productosLeidos = 0;
+
+    for (const link of links) {
+      if (productosLeidos >= TOTAL_PRODUCTOS_A_LEER) {
+        break;
+      }
+
+      // "Más vendido" depende de la posición entre los productos que sí se aceptan
+      let masVendido = MAS_VENDIDO_NO_APLICA;
+      if (this.ordenaPorVentas) {
+        masVendido = productosLeidos < CANTIDAD_MAS_VENDIDOS ? 'Si' : 'No';
+      }
+      console.log(`[${this.nombrePlataforma}] (${productosLeidos + 1}/${TOTAL_PRODUCTOS_A_LEER}) ${link}`);
+
+      const filas = await this.leerProductoConReintento(link, masVendido);
+      if (filas.length === 0) {
+        continue; // no se pudo leer o no tiene precio: se sigue con el siguiente
+      }
+      if (esDeOtraMascota(filas[0].nombre, this.consulta.mascota)) {
+        console.log(`[${this.nombrePlataforma}] Descartado (otra mascota): ${filas[0].nombre}`);
+        continue; // se reemplaza por el siguiente del listado
+      }
+      productos.push(...filas);
+      productosLeidos++;
+    }
+    return productos;
+  }
+
+  // Lee un producto y limpia sus textos. Si falla, se reintenta una vez (a veces la página carga lento).
+  // Devuelve una lista vacía si no se pudo leer.
+  async leerProductoConReintento(link: string, masVendido: string): Promise<Producto[]> {
+    for (let intento = 1; intento <= 2; intento++) {
+      try {
+        const filas = await this.leerProducto(link, masVendido);
+        for (const fila of filas) {
+          fila.nombre = this.limpiarTexto(fila.nombre);
+          fila.presentacion = this.limpiarPresentacion(fila.presentacion, fila.nombre);
+        }
+        return filas;
+      } catch (error) {
+        if (intento === 2) {
+          console.log(`[${this.nombrePlataforma}] No se pudo leer: ${link}`);
+          console.log(`    Motivo: ${String(error).slice(0, 200)}`);
         }
       }
     }
-    return productos;
+    return [];
+  }
+
+  // Cambia los códigos HTML que algunos sitios dejan en los textos ("&apos;" -> "'")
+  limpiarTexto(texto: string): string {
+    return texto
+      .replace(/&apos;|&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&')
+      .trim();
+  }
+
+  // La presentación es el peso ("85 gr"). Si el sitio no publica peso, en alimento húmedo se usa el sabor ("Atún").
+  // Si no hay ni peso ni sabor, se escribe "N/A" para que la celda no quede vacía.
+  limpiarPresentacion(presentacion: string, nombreProducto: string): string {
+    const texto = presentacion.trim();
+    if (!PRESENTACIONES_SIN_DATO.includes(texto.toLowerCase())) {
+      return texto; // ya es un peso o un sabor
+    }
+
+    // Plan B: buscar el peso en el nombre del producto
+    const pesoEnNombre = this.extraerPresentacion(nombreProducto);
+    if (pesoEnNombre !== NO_DISPONIBLE) {
+      return pesoEnNombre;
+    }
+
+    // Plan C (solo alimento húmedo): buscar el sabor en el nombre
+    if (this.consulta.alimento === 'humedo') {
+      const sabor = this.extraerSabor(nombreProducto);
+      if (sabor !== '') {
+        return sabor;
+      }
+    }
+    return NO_APLICA;
+  }
+
+  // Busca sabores conocidos en un texto y los devuelve separados por coma: "Pollo, Atún"
+  extraerSabor(texto: string): string {
+    const encontrados: string[] = [];
+    for (const palabra of texto.split(/[^a-záéíóúñ]+/i)) {
+      const sinTildes = palabra.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const bonita = palabra.charAt(0).toUpperCase() + palabra.slice(1).toLowerCase();
+      if (SABORES.includes(sinTildes) && !encontrados.includes(bonita)) {
+        encontrados.push(bonita);
+      }
+    }
+    return encontrados.join(', ');
   }
 
   // ---------- Ayudas comunes ----------
@@ -87,6 +212,44 @@ export abstract class BasePage {
     }
   }
 
+  // Arma la URL de una página del listado agregando "?p=2" o "&p=2" según corresponda
+  urlDePagina(parametro: string, pagina: number): string {
+    const separador = this.urlListado.includes('?') ? '&' : '?';
+    return `${this.urlListado}${separador}${parametro}=${pagina}`;
+  }
+
+  // Recorre las páginas del listado (p=1, p=2...) hasta reunir los productos necesarios.
+  // 'parametro' es el nombre que usa cada sitio en la URL para la página ("p" o "page").
+  async obtenerLinksPorPaginas(parametro: string): Promise<string[]> {
+    const links: string[] = [];
+    for (let pagina = 1; pagina <= 10 && links.length < LINKS_A_CARGAR; pagina++) {
+      const url = pagina === 1 ? this.urlListado : this.urlDePagina(parametro, pagina);
+      await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+      try {
+        await this.page.waitForSelector(this.linksProductos, { state: 'attached' });
+      } catch (error) {
+        break; // la página no tiene productos: se terminó el listado
+      }
+      await this.page.waitForTimeout(3000);
+      await this.cerrarPopup();
+
+      const enPagina = await this.page
+        .locator(this.linksProductos)
+        .evaluateAll((elementos) => elementos.map((e) => (e as HTMLAnchorElement).href));
+      let nuevos = 0;
+      for (const link of this.quitarRepetidos(enPagina)) {
+        if (!links.includes(link)) {
+          links.push(link);
+          nuevos++;
+        }
+      }
+      if (nuevos === 0) {
+        break; // la página repite lo anterior: se terminó el listado
+      }
+    }
+    return links;
+  }
+
   // Quita los links repetidos y los parámetros (?algo=1) conservando el orden
   quitarRepetidos(links: string[]): string[] {
     const resultado: string[] = [];
@@ -102,7 +265,7 @@ export abstract class BasePage {
   // Saca la presentación (peso) de un texto como "Hills Gatos 4 lb" o "Max Cat 10.1 Kg".
   // Si hay varias medidas en el texto, devuelve la última.
   extraerPresentacion(texto: string): string {
-    const coincidencias = texto.match(/\d+(?:[.,]\d+)?\s*(?:kg|kilos?|lbs?|libras?|gr|g|oz)\b/gi);
+    const coincidencias = texto.match(/\d+(?:[.,]\d+)?\s*(?:kg|kilos?|lbs?|libras?|grs?|gms?|g|oz|onz|onzas?)\b/gi);
     if (!coincidencias) {
       return NO_DISPONIBLE;
     }

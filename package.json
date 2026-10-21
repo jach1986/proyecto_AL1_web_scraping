@@ -14,6 +14,9 @@
     "amiscot": "ts-node scripts/amiscot.ts",
     "keiko": "ts-node scripts/keiko.ts",
     "all": "ts-node scripts/all.ts",
+    "scrape": "ts-node scripts/run.ts",
+    "cobertura": "ts-node scripts/cobertura.ts",
+    "subir-drive": "ts-node scripts/subirDrive.ts",
     "typecheck": "tsc --noEmit"
   },
   "repository": {

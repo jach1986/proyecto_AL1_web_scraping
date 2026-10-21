@@ -7,7 +7,6 @@ import { buscarFabricante } from '../utils/fabricantes';
 // Cada tienda define sus propios selectores; aquí solo está el paso a paso.
 export abstract class VtexBasePage extends BasePage {
   // Selectores que cada tienda debe definir
-  abstract readonly urlListado: string;
   abstract readonly linksProductos: string; // links a cada producto en el listado
   abstract readonly botonMostrarMas: string;
   abstract readonly presentaciones: string; // opciones de tamaño/peso en la página del producto
