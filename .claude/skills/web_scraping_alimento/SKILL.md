@@ -74,7 +74,13 @@ Cuando termine, informa:
 1. **Archivo generado**: ruta `outputs/output_nn_ddmmAAAA.xlsx` (nn y fecha los asigna el proyecto; no los inventes, léelos de la última línea `Archivo creado:`).
 2. **Filas por plataforma** (líneas `Plataforma: N filas`).
 3. **Plataformas omitidas o con fallos**: líneas con `Omitida:` o `La plataforma falló:`. Una plataforma con 0 filas debe mencionarse explícitamente.
-4. **Advertencias de calidad** que apliquen a lo ejecutado. Consulta `MEMORY.md` (sección "Estado Actual") para las limitaciones vigentes, por ejemplo qué plataformas no ordenan por ventas y cómo se marca la columna "Más vendido" en ellas.
+4. **Advertencias de calidad** que apliquen a lo ejecutado. Consulta `MEMORY.md` (sección "Estado Actual") para las limitaciones vigentes. Reglas del Excel que conviene recordar:
+   - Se leen hasta 30 productos por plataforma y hay una fila por presentación (por eso puede haber más de 30 filas).
+   - "Más vendido": "Si" a los 10 primeros y "No" al resto. **Laika y KeikoPets no ordenan por ventas**, así que esa columna es `(N/A)`.
+   - Presentación: peso; si no hay, sabor (solo húmedo); si no hay ninguno, `N/A`.
+   - Fabricante: se deduce de la marca; si no se conoce, "No disponible" (es lo esperado, no un error).
+   - No se mezclan productos de gatos con perros.
+   - Algunos productos pueden omitirse por timeout; no es un fallo de la plataforma.
 
 Si el Excel salió con 0 filas en todas las plataformas, dilo claramente y no lo presentes como un resultado exitoso.
 
